@@ -125,7 +125,11 @@ function renderList(
     },
     rpc: {
       listPreferences: () => ({
-        preferences: { ...defaultPreferences(), ...preferences },
+        preferences: {
+          ...defaultPreferences(),
+          groupOrder: "manual",
+          ...preferences,
+        },
       }),
       setPreference: (input: unknown) => input,
     },
@@ -408,6 +412,29 @@ describe("thread-list plugin", () => {
       );
     },
   );
+
+  it("orders project groups and loose threads by recent activity", async () => {
+    setPreferencesMirrorStorageForTest(null);
+    renderList(
+      { organizationMode: "project", groupOrder: "activity" },
+      {
+        sidebarThreads: {
+          projects: PROJECTS,
+          sections: [],
+          threads: THREADS.map((thread) =>
+            thread.id === "thr_personal"
+              ? { ...thread, latestAttentionAt: 9 }
+              : thread.id === "thr_later"
+                ? { ...thread, status: "active" as const }
+                : thread,
+          ),
+        },
+      },
+    );
+
+    await screen.findByTitle("Threads");
+    expect(sectionHeaders()).toEqual(["Pinned", "Web", "Threads", "App"]);
+  });
 
   it("calls onNavigate when a thread row is opened", async () => {
     setPreferencesMirrorStorageForTest(null);

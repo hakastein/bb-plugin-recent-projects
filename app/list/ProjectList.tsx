@@ -617,13 +617,29 @@ function ProjectModeSections({
       EMPTY_THREAD_LIST
     );
   }, [personalProjectId, threadsByProject]);
-  const { onOrderChange, order, persistedOrder } = useSidebarModeSectionOrder({
-    mode: "project",
-    entitySectionIds: projectSectionIds,
-    hasThreadsSection: personalThreads.length > 0 || projectRows.length === 0,
-    showPinnedSection,
-  });
-  const reorderDisabled = order.length < 2;
+  const threadsBySectionId = useMemo(() => {
+    const grouped = new Map<SidebarSectionId, readonly SidebarThread[]>([
+      ["threads", personalThreads],
+    ]);
+    for (const row of projectRows) {
+      if (row.threadListState.status !== "ready") continue;
+      grouped.set(
+        buildSidebarEntitySectionId("project", row.project.id),
+        row.threadListState.threads,
+      );
+    }
+    return grouped;
+  }, [personalThreads, projectRows]);
+  const { isActivityOrdered, onOrderChange, order, persistedOrder } =
+    useSidebarModeSectionOrder({
+      mode: "project",
+      entitySectionIds: projectSectionIds,
+      hasThreadsSection:
+        personalThreads.length > 0 || projectRows.length === 0,
+      showPinnedSection,
+      threadsBySectionId,
+    });
+  const reorderDisabled = isActivityOrdered || order.length < 2;
   const personalItems = useMemo(
     () =>
       buildProjectThreadGroups(
@@ -1085,13 +1101,26 @@ export function MachineModeSections({
       ),
     [machineSections],
   );
-  const { onOrderChange, order, persistedOrder } = useSidebarModeSectionOrder({
-    mode: "machine",
-    entitySectionIds: machineSectionIds,
-    hasThreadsSection: machineSections.length === 0,
-    showPinnedSection,
-  });
-  const reorderDisabled = order.length < 2;
+  const threadsBySectionId = useMemo(
+    () =>
+      new Map<SidebarSectionId, readonly SidebarThread[]>([
+        ["threads", nonPinnedThreads],
+        ...[...machineSectionsById].map(
+          ([sectionId, section]) =>
+            [sectionId, section.threadListState.threads] as const,
+        ),
+      ]),
+    [machineSectionsById, nonPinnedThreads],
+  );
+  const { isActivityOrdered, onOrderChange, order, persistedOrder } =
+    useSidebarModeSectionOrder({
+      mode: "machine",
+      entitySectionIds: machineSectionIds,
+      hasThreadsSection: machineSections.length === 0,
+      showPinnedSection,
+      threadsBySectionId,
+    });
+  const reorderDisabled = isActivityOrdered || order.length < 2;
   const allThreadItems = useMemo(
     () =>
       machineSections.length === 0

@@ -1,11 +1,18 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useAtom, useAtomValue } from "jotai";
 import {
+  sidebarGroupOrderAtom,
   sidebarHiddenGroupsAtom,
   sidebarManualSectionOrderAtom,
   sidebarMachineSectionOrderAtom,
+  sidebarPointerInsideAtom,
   sidebarSectionOrderAtom,
 } from "../preferences/atoms.js";
+import {
+  orderSectionsByActivity,
+  reconcileFrozenOrder,
+} from "../model/activity-section-order.js";
+import type { SidebarThread } from "../model/sidebar-thread.js";
 import type { OrganizationMode as SidebarOrganizationMode } from "../../shared/preferences.js";
 import type { SidebarSectionId } from "../model/sidebar-section-id.js";
 import {
@@ -44,9 +51,11 @@ interface UseSidebarModeSectionOrderArgs {
   hasThreadsSection?: boolean;
   mode: SidebarOrganizationMode;
   showPinnedSection: boolean;
+  threadsBySectionId?: ReadonlyMap<SidebarSectionId, readonly SidebarThread[]>;
 }
 
 interface UseSidebarModeSectionOrderResult {
+  isActivityOrdered: boolean;
   onOrderChange: (order: SidebarSectionId[]) => void;
   order: SidebarSectionId[];
   persistedOrder: SidebarSectionId[];
@@ -57,6 +66,7 @@ export function useSidebarModeSectionOrder({
   hasThreadsSection,
   mode,
   showPinnedSection,
+  threadsBySectionId,
 }: UseSidebarModeSectionOrderArgs): UseSidebarModeSectionOrderResult {
   const config = MODE_SECTION_ORDER_CONFIG[mode];
   const [storedOrder, setStoredOrder] = useAtom(config.atom);
@@ -81,7 +91,7 @@ export function useSidebarModeSectionOrder({
       storedOrder,
     ],
   );
-  const order = useMemo(
+  const manualOrder = useMemo(
     () =>
       persistedOrder.filter(
         (sectionId) =>
@@ -90,6 +100,28 @@ export function useSidebarModeSectionOrder({
       ),
     [hiddenGroupIds, persistedOrder, showPinnedSection],
   );
+  const groupOrder = useAtomValue(sidebarGroupOrderAtom);
+  const isActivityOrdered =
+    groupOrder === "activity" && threadsBySectionId !== undefined;
+  const activityOrder = useMemo(
+    () =>
+      isActivityOrdered
+        ? orderSectionsByActivity(manualOrder, threadsBySectionId)
+        : manualOrder,
+    [isActivityOrdered, manualOrder, threadsBySectionId],
+  );
+  const pointerInside = useAtomValue(sidebarPointerInsideAtom);
+  const displayedOrderRef = useRef<SidebarSectionId[] | null>(null);
+  const order = useMemo(
+    () =>
+      isActivityOrdered && pointerInside && displayedOrderRef.current !== null
+        ? reconcileFrozenOrder(displayedOrderRef.current, activityOrder)
+        : activityOrder,
+    [activityOrder, isActivityOrdered, pointerInside],
+  );
+  useEffect(() => {
+    displayedOrderRef.current = order;
+  }, [order]);
   const onOrderChange = useCallback(
     (nextOrder: SidebarSectionId[]) => {
       setStoredOrder(
@@ -106,5 +138,5 @@ export function useSidebarModeSectionOrder({
     },
     [config, entitySectionIds, hasThreadsSection, setStoredOrder],
   );
-  return { onOrderChange, order, persistedOrder };
+  return { isActivityOrdered, onOrderChange, order, persistedOrder };
 }

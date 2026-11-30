@@ -22,6 +22,7 @@ import {
   sidebarGroupThreadsByEnvironmentAtom,
   sidebarEnvironmentGroupingAtom,
   sidebarGroupByReadStatusAtom,
+  sidebarGroupOrderAtom,
   sidebarShowProviderIconsAtom,
   sidebarShowRowMetadataAtom,
   sidebarShowEmptyProjectsAtom,
@@ -135,6 +136,11 @@ export function SidebarHeaderMenuContents({
   );
 }
 
+const GROUP_ORDER_OPTIONS = [
+  { order: "activity", label: "Recent activity" },
+  { order: "manual", label: "Manual" },
+] as const;
+
 function SidebarViewItems({ page }: { page: SidebarViewPage }) {
   const [lifecycles, setLifecycles] = useAtom(sidebarThreadLifecyclesAtom);
   const [organization, setOrganization] = useAtom(sidebarOrganizationModeAtom);
@@ -145,6 +151,7 @@ function SidebarViewItems({ page }: { page: SidebarViewPage }) {
   const [groupByReadStatus, setGroupByReadStatus] = useAtom(
     sidebarGroupByReadStatusAtom,
   );
+  const [groupOrder, setGroupOrder] = useAtom(sidebarGroupOrderAtom);
   const [showProviderIcons, setShowProviderIcons] = useAtom(
     sidebarShowProviderIconsAtom,
   );
@@ -226,6 +233,32 @@ function SidebarViewItems({ page }: { page: SidebarViewPage }) {
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
+        {organization !== "chronological" && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup aria-label="Order">
+              <DropdownMenuLabel>Order</DropdownMenuLabel>
+              {GROUP_ORDER_OPTIONS.map((option) => (
+                <DropdownMenuItem
+                  key={option.order}
+                  role="menuitemradio"
+                  aria-checked={groupOrder === option.order}
+                  onSelect={(event) => {
+                    event.preventDefault();
+                    setGroupOrder(option.order);
+                  }}
+                >
+                  {option.label}
+                  <span className="ml-auto inline-flex size-4 shrink-0 items-center justify-center">
+                    {groupOrder === option.order && (
+                      <Icon name="Check" className="size-4" />
+                    )}
+                  </span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuGroup aria-label="Groups">
           <DropdownMenuLabel>Groups</DropdownMenuLabel>

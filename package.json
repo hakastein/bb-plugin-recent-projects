@@ -1,16 +1,20 @@
 {
-  "name": "bb-plugin-thread-list",
+  "name": "bb-plugin-recent-projects",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
-  "description": "bb's sidebar thread list: pinned threads, custom sections, projects, machines, and nested threads.",
+  "description": "bb's sidebar thread list with project groups ordered by recent activity.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hakastein/bb-plugin-recent-projects.git"
+  },
   "engines": {
     "bb": ">=0.0",
     "bbPluginSdk": ">=0.6.112"
   },
   "bb": {
-    "name": "Thread list",
-    "description": "bb's sidebar thread list: pinned threads, custom sections, projects, machines, and nested threads.",
+    "name": "Recent projects",
+    "description": "bb's own thread list, with project and machine groups ordered by recent activity: running threads and pending questions first, then the freshest.",
     "branding": {
       "icon": "ListView"
     },
@@ -24,10 +28,10 @@
     "bb-plugin"
   ],
   "scripts": {
-    "test": "vitest run --config vitest.config.ts",
+    "test": "NODE_OPTIONS=--no-experimental-webstorage vitest run --config vitest.config.ts",
     "typecheck": "tsrs --noEmit",
-    "lint:type-aware": "oxlint -c ../../.oxlintrc.type-aware.json",
-    "lint": "oxlint --ignore-pattern node_modules --ignore-pattern dist ."
+    "lint": "oxlint --ignore-pattern node_modules --ignore-pattern dist .",
+    "build": "bb plugin build"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

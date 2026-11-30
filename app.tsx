@@ -2,8 +2,10 @@ import {
   definePluginApp,
   type PluginThreadListProps,
 } from "@get-bb/plugin-sdk/app";
+import { useSetAtom } from "jotai";
 import { CompactViewportOverrideProvider } from "@/components/ui/hooks/use-compact-viewport";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { sidebarPointerInsideAtom } from "./app/preferences/atoms.js";
 import { PreferencesSync } from "./app/preferences/PreferencesSync.js";
 import { ProjectList } from "./app/list/ProjectList.js";
 import { useSidebarThreadReveal } from "./app/list/useSidebarThreadReveal.js";
@@ -16,15 +18,22 @@ function ThreadList({
   onNavigate,
 }: PluginThreadListProps) {
   useSidebarThreadReveal();
+  const setPointerInside = useSetAtom(sidebarPointerInsideAtom);
   return (
     <CompactViewportOverrideProvider isCompactViewport={isCompactViewport}>
       <TooltipProvider>
         <PreferencesSync />
         <ThreadSelectionProvider activeThreadId={activeThreadId}>
-          <ProjectList
-            activeThreadId={activeThreadId}
-            onProjectSelect={onNavigate}
-          />
+          <div
+            className="contents"
+            onPointerEnter={() => setPointerInside(true)}
+            onPointerLeave={() => setPointerInside(false)}
+          >
+            <ProjectList
+              activeThreadId={activeThreadId}
+              onProjectSelect={onNavigate}
+            />
+          </div>
         </ThreadSelectionProvider>
       </TooltipProvider>
     </CompactViewportOverrideProvider>
@@ -34,9 +43,9 @@ function ThreadList({
 export default definePluginApp((app) => {
   app.slots.experimental_threadList({
     id: "thread-list",
-    title: "Thread list",
+    title: "Recent projects",
     description:
-      "Pinned threads, custom sections, projects, machines, and nested threads.",
+      "bb's thread list with project groups ordered by recent activity.",
     component: ThreadList,
   });
   app.slots.experimental_threadAction(moveThreadAction);

@@ -40,6 +40,8 @@ export const sidebarEnvironmentGroupingAtom = createSyncedPreferenceAtom(
 );
 export const sidebarGroupByReadStatusAtom =
   createSyncedPreferenceAtom("groupByReadStatus");
+export const sidebarGroupOrderAtom = createSyncedPreferenceAtom("groupOrder");
+export const sidebarPointerInsideAtom = atom(false);
 export const sidebarGroupThreadsByEnvironmentAtom = atom((get) => {
   if (get(sidebarGroupByReadStatusAtom)) return false;
   const grouping = get(sidebarEnvironmentGroupingAtom);
