@@ -6,6 +6,7 @@ bb's own sidebar thread list, with groups ordered by recent activity instead of 
 - Pinned stays on top; projects without threads keep their manual order at the bottom.
 - The order holds still while the pointer is over the list and catches up when it leaves.
 - **Organize → Order → Manual** brings back drag to reorder. The same works when organized by machine.
+- Each group shows its 10 most recent threads and keeps the rest behind **Show N more**. The **Threads per group** slider in any group's **…** menu sets the number, up to 30 or All. The open thread always stays visible.
 
 Everything else is bb's built-in list: rows, provider icons, quick actions, menus, sections, collapsing, drag and drop, shortcuts.
 

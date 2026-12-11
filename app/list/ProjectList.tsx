@@ -705,6 +705,7 @@ function ProjectModeSections({
       content: (
         <ProjectThreadTree
           projectId={personalProjectId ?? undefined}
+          limitKey="threads"
           dndParentKey={CHRONOLOGICAL_CONTAINER_ID}
           rootItems={personalItems}
           threadListState={getProjectThreadListState({
@@ -1185,6 +1186,7 @@ export function MachineModeSections({
       collapsedThreads: nonPinnedThreads,
       content: (
         <ProjectThreadTree
+          limitKey="threads"
           dndParentKey={CHRONOLOGICAL_CONTAINER_ID}
           rootItems={allThreadItems}
           threadListState={allThreadsListState}
@@ -1307,6 +1309,7 @@ export function MachineModeSections({
                 dropParentKey={sectionId}
               >
                 <ProjectThreadTree
+                  limitKey={sectionId}
                   dndParentKey={sectionId}
                   rootItems={machineItemsBySectionId.get(sectionId)}
                   threadListState={section.threadListState}

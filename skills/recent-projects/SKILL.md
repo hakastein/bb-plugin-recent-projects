@@ -1,12 +1,12 @@
 ---
 name: recent-projects
-description: "Inspect or change the Recent projects sidebar thread list's layout preferences: organization mode, sort, section order, hidden groups, collapsed groups, and thread row actions."
+description: "Inspect or change the Recent projects sidebar thread list's layout preferences: organization mode, sort, section order, hidden groups, threads per group, collapsed groups, and thread row actions."
 ---
 
 # Recent projects preferences
 
 The Recent projects plugin owns the sidebar's layout state. Read it with
-`bb recent-projects prefs list --json`; keys are `showProviderIcons`, `showRowMetadata`, `showEmptyProjects`, `threadLifecycles`, `organizationMode`,
+`bb recent-projects prefs list --json`; keys are `showProviderIcons`, `showRowMetadata`, `showEmptyProjects`, `groupThreadLimit`, `threadLifecycles`, `organizationMode`,
 `environmentGrouping`, `groupByReadStatus`, `groupOrder`, `chronologicalSort`, `sortDirection`, `sectionOrder`,
 `manualSectionOrder`, `machineSectionOrder`, `hiddenGroups` (including the
 built-in `threads` group), `rowActions`,
@@ -67,6 +67,18 @@ Organized by project, the Filter menu's Empty projects item toggles
 `bb recent-projects prefs set showEmptyProjects false`, project groups with no
 visible threads are left out; hidden threads and threads shown under Pinned
 do not count. A project reappears once it has a visible thread.
+
+`groupThreadLimit` (default `10`) is how many root rows each project, machine,
+custom section, and Threads group shows before a Show N more row; `"all"`
+shows everything. It takes `1` to `30` or `"all"`, and the slider under every
+group menu's Filter sets it. A group never hides a single row, the open
+thread stays visible past the limit, and Pinned is not limited. Show more
+expands one group in the current window until Show less or a reload:
+
+```sh
+bb recent-projects prefs set groupThreadLimit 5
+bb recent-projects prefs set groupThreadLimit all
+```
 
 Every write is broadcast on the plugin's `preferences` realtime channel as
 `{ key, value, origin }`. `setPreference` takes an optional `origin` string

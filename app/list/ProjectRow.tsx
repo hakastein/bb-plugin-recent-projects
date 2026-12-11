@@ -127,6 +127,7 @@ import {
 } from "../model/project-thread-groups.js";
 import { buildSidebarEntitySectionId } from "../model/sidebar-section-order.js";
 import { SidebarWindowedItems } from "./SidebarWindowedItems.js";
+import { GroupShowMoreRow, useGroupThreadLimit } from "./GroupThreadLimit.js";
 import { SidebarSectionRow } from "./SidebarSectionRow.js";
 import { TopLevelSidebarSection } from "./TopLevelSidebarSection.js";
 import {
@@ -210,6 +211,7 @@ export interface ProjectRowProps {
 
 interface ProjectThreadTreeProps {
   projectId?: string;
+  limitKey?: string;
   dndParentKey?: string;
   rootItems?: readonly ProjectThreadItem[];
   threadListState: ProjectThreadListState;
@@ -1296,9 +1298,14 @@ const SectionTreeItemRow = memo(function SectionTreeItemRow({
     () => getProjectThreadItemDescendants(section.items),
     [section.items],
   );
+  const { items: sectionItems, toggle: showMore } = useGroupThreadLimit(
+    depthOffset === 0 ? sectionKey : undefined,
+    section.items,
+    selectedThreadId,
+  );
   const { itemKeys, estimateRows, getNavigationEntries, alwaysMountedKeys } =
     useWindowedThreadItems({
-      items: section.items,
+      items: sectionItems,
       collapsedThreadIds,
       collapsedEnvironmentIds,
       selectedThreadId,
@@ -1317,7 +1324,7 @@ const SectionTreeItemRow = memo(function SectionTreeItemRow({
             getNavigationEntries={getNavigationEntries}
             alwaysMountedKeys={alwaysMountedKeys}
             renderItem={(index) => {
-              const item = section.items[index];
+              const item = sectionItems[index];
               if (!item) {
                 return null;
               }
@@ -1347,6 +1354,7 @@ const SectionTreeItemRow = memo(function SectionTreeItemRow({
           />
         </SectionDndSortableList>
       ) : null}
+      {showMore ? <GroupShowMoreRow depth={0} {...showMore} /> : null}
     </div>
   ) : null;
 
@@ -1637,6 +1645,7 @@ function ThreadTreeLoadingSkeleton() {
 
 interface SectionThreadTreeItemsProps {
   items: readonly ProjectThreadItem[];
+  limitKey?: string;
   sectionDnd: SectionThreadDndState | null;
   projectId?: string;
   depthOffset?: number;
@@ -1734,7 +1743,8 @@ function useWindowedThreadItems({
 }
 
 function SectionThreadTreeItems({
-  items,
+  items: allItems,
+  limitKey,
   sectionDnd,
   projectId,
   depthOffset = 0,
@@ -1748,6 +1758,11 @@ function SectionThreadTreeItems({
   onCreateThreadInSection,
   onRemoveSection,
 }: SectionThreadTreeItemsProps) {
+  const { items, toggle } = useGroupThreadLimit(
+    limitKey,
+    allItems,
+    selectedThreadId,
+  );
   const { itemKeys, estimateRows, getNavigationEntries, alwaysMountedKeys } =
     useWindowedThreadItems({
       items,
@@ -1801,12 +1816,14 @@ function SectionThreadTreeItems({
       ) : (
         rows
       )}
+      {toggle ? <GroupShowMoreRow depth={depthOffset} {...toggle} /> : null}
     </ProjectThreadTreeGroup>
   );
 }
 
 export const ProjectThreadTree = memo(function ProjectThreadTree({
   projectId,
+  limitKey,
   dndParentKey,
   rootItems: providedRootItems,
   threadListState,
@@ -1862,6 +1879,7 @@ export const ProjectThreadTree = memo(function ProjectThreadTree({
   return (
     <SectionThreadTreeItems
       items={rootItems}
+      limitKey={limitKey}
       sectionDnd={dndParentKey !== undefined ? sectionDnd : null}
       projectId={projectId}
       sortableParentKey={projectId}
@@ -1955,9 +1973,13 @@ export const ChronologicalSectionThreadSections = memo(
     );
     const looseThreads = getProjectThreadItemDescendants(looseItems);
 
-    const renderItems = (items: readonly ProjectThreadItem[]) => (
+    const renderItems = (
+      items: readonly ProjectThreadItem[],
+      limitKey?: string,
+    ) => (
       <SectionThreadTreeItems
         items={items}
+        limitKey={limitKey}
         sectionDnd={renderedSectionDnd}
         selectedThreadId={selectedThreadId}
         collapsedThreadIds={collapsedThreadIds}
@@ -1988,7 +2010,7 @@ export const ChronologicalSectionThreadSections = memo(
           items={looseItemIds}
           strategy={verticalListSortingStrategy}
         >
-          {renderItems(looseItems)}
+          {renderItems(looseItems, "threads")}
         </SortableContext>
       ) : (
         looseEmptyState
@@ -2251,6 +2273,7 @@ function ProjectRowComponent({
           >
             <ProjectThreadTree
               projectId={project.id}
+              limitKey={buildSidebarEntitySectionId("project", project.id)}
               dndParentKey={buildSidebarEntitySectionId("project", project.id)}
               rootItems={rootItems}
               threadListState={threadListState}

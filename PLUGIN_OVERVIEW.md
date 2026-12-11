@@ -5,6 +5,7 @@ bb's own sidebar thread list, with project and machine groups ordered by recent 
 - **Pinned** and **Threads** sections, plus the custom sections you create.
 - Organize by project, by machine, or chronologically, with sort by updated, created, or title.
 - Project and machine groups, the loose Threads group included, ordered by recent activity: groups with a running thread or a pending question first, then the freshest. The order holds still while the pointer is over the list. Organize → Order switches back to manual drag-to-reorder.
+- A limit on threads per group: each group shows its most recent threads, 10 by default, and the rest behind Show more. The Threads per group slider in a group's … menu sets it from 1 to 30 or All.
 - Nested child threads, worktree grouping, drag to reorder, pin, nest, and move between sections.
 - Inline rename, keyboard jump shortcuts, and the same status glyphs bb draws elsewhere.
 - Agent provider icons before thread titles, controlled by Organize → Rows → Provider icons.

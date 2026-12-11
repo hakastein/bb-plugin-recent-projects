@@ -2,6 +2,7 @@
 
 import { ThreadRowNavigationProvider } from "../rows/threadRowNavigation.js";
 import {
+  act,
   cleanup,
   fireEvent,
   screen,
@@ -32,6 +33,7 @@ import {
   type SidebarThreadOverrides,
 } from "../model/fixtures.js";
 import {
+  sidebarGroupThreadLimitAtom,
   sidebarHiddenGroupsAtom,
   sidebarManualSectionOrderAtom,
   sidebarOrganizationModeAtom,
@@ -432,6 +434,66 @@ describe("ProjectRow interactions", () => {
         .querySelector("[data-sidebar-reorder-placement]")
         ?.getAttribute("data-sidebar-reorder-placement"),
     ).toBe("after");
+  });
+
+  function renderLimitedProjectRow(selectedThreadId?: string) {
+    const threads = ["One", "Two", "Three", "Four", "Five"].map((title, index) =>
+      makeThread({ id: `thr_${index + 1}`, title, titleFallback: title }),
+    );
+    const store = createStore();
+    store.set(sidebarOrganizationModeAtom, "project");
+    store.set(sidebarGroupThreadLimitAtom, 2);
+    renderTree(
+      <ProjectRow
+        project={makeSidebarProject()}
+        threadListState={{ status: "ready", threads }}
+        selectedThreadId={selectedThreadId}
+        isActive={false}
+        isCollapsed={false}
+        compareThreads={() => 0}
+        collapsedThreadIds={new Set()}
+        collapsedEnvironmentIds={new Set()}
+        onToggleProjectCollapsed={vi.fn()}
+        onToggleThreadCollapsed={vi.fn()}
+        onToggleEnvironmentCollapsed={vi.fn()}
+      />,
+      { threads, store },
+    );
+    return store;
+  }
+
+  it("shows the first threads up to the group limit and the rest behind Show more", () => {
+    renderLimitedProjectRow();
+    expect(screen.getByText("One")).toBeTruthy();
+    expect(screen.getByText("Two")).toBeTruthy();
+    expect(screen.queryByText("Three")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Show 3 more" }));
+    expect(screen.getByText("Five")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Show less" }));
+    expect(screen.queryByText("Five")).toBeNull();
+  });
+
+  it("keeps the open thread visible past the group limit", () => {
+    renderLimitedProjectRow("thr_5");
+    expect(screen.getByText("Five")).toBeTruthy();
+    expect(screen.queryByText("Three")).toBeNull();
+    expect(screen.getByRole("button", { name: "Show 2 more" })).toBeTruthy();
+  });
+
+  it("shows a lone thread past the limit instead of Show 1 more", () => {
+    const store = renderLimitedProjectRow();
+    act(() => store.set(sidebarGroupThreadLimitAtom, 4));
+    expect(screen.getByText("Five")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Show / })).toBeNull();
+  });
+
+  it("drops Show more when the limit is all", () => {
+    const store = renderLimitedProjectRow();
+    act(() => store.set(sidebarGroupThreadLimitAtom, "all"));
+    expect(screen.getByText("Five")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Show / })).toBeNull();
   });
 
   it("keeps project header controls touch-accessible when their menu opens and closes", async () => {

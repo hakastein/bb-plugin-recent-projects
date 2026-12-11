@@ -72,3 +72,8 @@ export const sidebarShowRowMetadataAtom =
   createSyncedPreferenceAtom("showRowMetadata");
 export const sidebarShowEmptyProjectsAtom =
   createSyncedPreferenceAtom("showEmptyProjects");
+export const sidebarGroupThreadLimitAtom =
+  createSyncedPreferenceAtom("groupThreadLimit");
+export const expandedThreadGroupKeysAtom = atom<ReadonlySet<string>>(
+  new Set<string>(),
+);

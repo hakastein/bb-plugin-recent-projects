@@ -28,6 +28,14 @@ export const sortDirectionSchema = z.enum([
 ]);
 export type SortDirection = z.infer<typeof sortDirectionSchema>;
 
+export const GROUP_THREAD_LIMIT_MAX = 30;
+
+export const groupThreadLimitSchema = z.union([
+  z.literal("all"),
+  z.number().int().min(1).max(GROUP_THREAD_LIMIT_MAX),
+]);
+export type GroupThreadLimit = z.infer<typeof groupThreadLimitSchema>;
+
 export const environmentGroupingSchema = z.union([
   z.literal("auto"),
   z.boolean(),
@@ -116,6 +124,12 @@ export const preferenceDefinitions = {
       .refine((value) => new Set(value).size === value.length),
     ["active"],
     "Thread lifecycles shown in the list: active, archived, or both. At least one is required.",
+    null,
+  ),
+  groupThreadLimit: definePreference(
+    groupThreadLimitSchema,
+    10,
+    `Threads shown in each project, machine, section, and the Threads group before Show more: 1 to ${GROUP_THREAD_LIMIT_MAX}, or all. Pinned threads and the open thread always show.`,
     null,
   ),
   organizationMode: definePreference(

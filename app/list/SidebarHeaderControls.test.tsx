@@ -25,6 +25,7 @@ import {
   sidebarSortDirectionAtom,
   sidebarShowProviderIconsAtom,
   sidebarShowRowMetadataAtom,
+  sidebarGroupThreadLimitAtom,
 } from "../preferences/atoms.js";
 import type { OrganizationMode } from "../../shared/preferences.js";
 
@@ -185,7 +186,7 @@ describe("sidebar header controls", () => {
       "Rename",
       "Remove",
     ]);
-    expect(screen.getAllByRole("separator")).toHaveLength(3);
+    expect(screen.getAllByRole("separator")).toHaveLength(4);
     fireEvent.click(screen.getByRole("menuitem", { name: "New section" }));
     expect(newSection).toHaveBeenCalledOnce();
     await waitFor(() =>
@@ -283,6 +284,26 @@ describe("sidebar header controls", () => {
     fireEvent.click(toggle);
     expect(store.get(sidebarShowProviderIconsAtom)).toBe(true);
     expect(toggle.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("sets threads per group from the menu slider, with All past the top step", async () => {
+    const { store } = setup();
+    store.set(sidebarGroupThreadLimitAtom, 29);
+    await openMenu();
+    const slider = await screen.findByRole("slider", {
+      name: "Threads per group",
+    });
+    expect(slider.getAttribute("aria-valuetext")).toBe("29 threads");
+
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    expect(store.get(sidebarGroupThreadLimitAtom)).toBe(30);
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    expect(store.get(sidebarGroupThreadLimitAtom)).toBe("all");
+    expect(slider.getAttribute("aria-valuetext")).toBe("All threads");
+    expect(screen.getByRole("menu")).toBeTruthy();
+
+    fireEvent.keyDown(slider, { key: "Home" });
+    expect(store.get(sidebarGroupThreadLimitAtom)).toBe(1);
   });
 
   it("toggles row metadata in the Organize Rows group", async () => {

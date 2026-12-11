@@ -14,6 +14,7 @@ import {
 import type { SidebarSectionId } from "../model/sidebar-section-id.js";
 import type { HeaderCreationActions } from "./SidebarHeaderControls.js";
 import { ThreadListVisibilityMenuItems } from "./ThreadListVisibility.js";
+import { GroupThreadLimitSlider } from "./GroupThreadLimit.js";
 import {
   sidebarThreadLifecyclesAtom,
   sidebarOrganizationModeAtom,
@@ -124,6 +125,8 @@ export function SidebarHeaderMenuContents({
           </DropdownMenuSub>
         ),
       )}
+      <DropdownMenuSeparator />
+      <GroupThreadLimitSlider />
       {children ? (
         <>
           <DropdownMenuSeparator />
